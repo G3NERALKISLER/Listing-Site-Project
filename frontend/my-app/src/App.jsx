@@ -1,16 +1,13 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import CreateListing from "./pages/CreateListing";
+import Home from "./pages/Home";
+import ListingDetail from "./pages/ListingDetail";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-
-function Home() {
-  const { user } = useAuth();
-  return (
-    <h1 style={{ textAlign: "center" }}>
-      {user ? `Welcome, ${user.email}` : "Welcome to CarList"}
-    </h1>
-  );
-}
+import "./App.css";
+import "./style.css";
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -18,19 +15,24 @@ export default function App() {
 
   return (
     <>
-      <nav style={{ display: "flex", gap: 16, padding: 16 }}>
-        <Link to="/">Home</Link>
-        {user ? (
-          <button onClick={logout}>Log out</button>
-        ) : (
-          <>
-            <Link to="/login">Log in</Link>
-            <Link to="/register">Register</Link>
-          </>
-        )}
+      <nav className="nav">
+        <Link to="/" className="brand">CarList</Link>
+        <div className="nav-links">
+          {user?.role === "seller" && <Link to="/sell">Sell a car</Link>}
+          {user ? (
+            <button onClick={logout}>Log out</button>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link to="/register">Register</Link>
+            </>
+          )}
+        </div>
       </nav>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/listings/:id" element={<ListingDetail />} />
+        <Route path="/sell" element={<ProtectedRoute sellerOnly><CreateListing /></ProtectedRoute>} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>

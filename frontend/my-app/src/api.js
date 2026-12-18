@@ -7,7 +7,7 @@ function getCookie(name) {
   return match ? decodeURIComponent(match.split("=")[1]) : null;
 }
 
-export async function api(path, { method = "GET", body } = {}) {
+export async function api(path, { method = "GET", body, form } = {}) {
   const headers = {};
   if (body) headers["Content-Type"] = "application/json";
   if (method !== "GET") {
@@ -18,8 +18,9 @@ export async function api(path, { method = "GET", body } = {}) {
   const res = await fetch(`${API}${path}`, {
     method,
     headers,
-    credentials: "include", // send and receive cookies
-    body: body ? JSON.stringify(body) : undefined,
+    credentials: "include",
+    // For FormData, don't set Content-Type: the browser adds the multipart boundary itself
+    body: form ?? (body ? JSON.stringify(body) : undefined),
   });
 
   const data = res.status === 204 ? null : await res.json().catch(() => null);
