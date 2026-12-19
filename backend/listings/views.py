@@ -6,7 +6,7 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from .filters import ListingFilter
 from .models import Listing, ListingImage, Make
 from .permissions import IsOwner, IsSeller
 from .serializers import ListingImageSerializer, ListingSerializer, MakeSerializer
@@ -23,7 +23,16 @@ class MakeViewSet(viewsets.ReadOnlyModelViewSet):
 
 class ListingViewSet(viewsets.ModelViewSet):
     serializer_class = ListingSerializer
+    filterset_class = ListingFilter
+    search_fields = ["title", "description", "make__name", "car_model__name", "county", "town"]
+    ordering_fields = ["created_at", "price", "year", "mileage_km"]
+    ordering = ["-created_at"]
 
+    def filter_queryset(self, queryset):
+        qs = super().filter_queryset(queryset)
+        # Tie-breaker: without it, many cars with the same price can appear on
+        # two pages or none as you page through, because their order isn't fixed.
+        return qs.order_by(*qs.query.order_by, "-id")
     @property
     def paginator(self):
         if getattr(self, "action", None) == "mine":
@@ -114,3 +123,4 @@ class ListingImageDeleteView(APIView):
                 nxt.is_primary = True
                 nxt.save(update_fields=["is_primary"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+

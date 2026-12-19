@@ -26,7 +26,7 @@ export default function Register() {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 320, margin: "40px auto" }}>
+    <form onSubmit={handleSubmit} className="page form auth">
       <h2>Register</h2>
       {errors.map((m) => (
         <p key={m} style={{ color: "crimson" }}>{m}</p>

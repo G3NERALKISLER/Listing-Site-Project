@@ -64,8 +64,7 @@ export default function ListingDetail() {
 
       <div className="info">
         <h1>{listing.title}</h1>
-        <p className="price big">{formatPrice(listing.price)}</p>
-
+       <p><span className="price-plate big">{formatPrice(listing.price)}</span></p>
         <table className="specs">
           <tbody>
             {specs.map(([k, v]) => (

@@ -1,5 +1,4 @@
-import { BODY_TYPE, CONDITION, FUEL, TRANSMISSION } from "../constants";
-
+import { BODY_TYPE, CONDITION, COUNTIES, FUEL, TRANSMISSION } from "../constants";
 function Select({ label, name, value, onChange, options, placeholder }) {
   return (
     <label>
@@ -51,9 +50,8 @@ export default function ListingForm({ values, setValues, makes }) {
       <Select label="Body type" name="body_type" value={values.body_type} onChange={handleChange} options={BODY_TYPE} />
       <Select label="Condition" name="condition" value={values.condition} onChange={handleChange} options={CONDITION} />
 
-      <label>County
-        <input name="county" value={values.county} onChange={handleChange} placeholder="Nairobi" required />
-      </label>
+      <Select label="County" name="county" value={values.county} onChange={handleChange}
+        placeholder="Select county" options={COUNTIES.map((c) => [c, c])} />
       <label>Town / area
         <input name="town" value={values.town} onChange={handleChange} placeholder="Westlands" />
       </label>
