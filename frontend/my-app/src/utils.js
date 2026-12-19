@@ -7,3 +7,12 @@ export function whatsappLink(phone, text = "") {
   else if (digits.length === 9) digits = "254" + digits;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+
+export const toPayload = (v) => ({
+  ...v,
+  price: Number(v.price),
+  make: Number(v.make),
+  car_model: Number(v.car_model),
+  year: Number(v.year),
+  mileage_km: Number(v.mileage_km || 0),
+});

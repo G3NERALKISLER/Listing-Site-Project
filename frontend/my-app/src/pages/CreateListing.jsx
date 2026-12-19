@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { api, formatErrors } from "../api";
 import ImageUploader from "../components/ImageUploader";
 import ListingForm from "../components/ListingForm";
+import { toPayload } from "../utils";
 
 const EMPTY = {
   title: "", description: "", price: "", make: "", car_model: "", year: "",
@@ -15,6 +16,8 @@ export default function CreateListing() {
   const [makes, setMakes] = useState([]);
   const [values, setValues] = useState(EMPTY);
   const [files, setFiles] = useState([]);
+  const [draftId, setDraftId] = useState(null);
+  const [uploaded, setUploaded] = useState(0);
   const [errors, setErrors] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -25,42 +28,39 @@ export default function CreateListing() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrors([]);
-    if (files.length === 0) {
+    if (files.length + uploaded === 0) {
       setErrors(["Add at least one photo."]);
       return;
     }
 
     setSubmitting(true);
-    let created = null;
+    let id = draftId;
     try {
-      // 1. create the listing as a draft
-      created = await api("/listings/", {
-        method: "POST",
-        body: {
-          ...values,
-          price: Number(values.price),
-          make: Number(values.make),
-          car_model: Number(values.car_model),
-          year: Number(values.year),
-          mileage_km: Number(values.mileage_km || 0),
-        },
-      });
-
-      // 2. upload the photos one by one (the first becomes the cover)
-      for (const file of files) {
-        const form = new FormData();
-        form.append("image", file);
-        await api(`/listings/${created.id}/images/`, { method: "POST", form });
+      if (id) {
+        await api(`/listings/${id}/`, { method: "PATCH", body: toPayload(values) });
+      } else {
+        const created = await api("/listings/", { method: "POST", body: toPayload(values) });
+        id = created.id;
+        setDraftId(id);
       }
 
-      // 3. publish (the backend only allows this once there is at least one image)
-      await api(`/listings/${created.id}/`, { method: "PATCH", body: { status: "active" } });
-      navigate(`/listings/${created.id}`);
+      const pending = [...files];
+      while (pending.length) {
+        const form = new FormData();
+        form.append("image", pending[0]);
+        await api(`/listings/${id}/images/`, { method: "POST", form });
+        pending.shift();
+        setFiles([...pending]);
+        setUploaded((n) => n + 1);
+      }
+
+      await api(`/listings/${id}/`, { method: "PATCH", body: { status: "active" } });
+      navigate(`/listings/${id}`);
     } catch (err) {
       const msgs = formatErrors(err);
       setErrors(
-        created
-          ? [...msgs, "Your listing was saved as a draft. You can finish it later."]
+        id
+          ? [...msgs, "Your listing is saved as a draft. Fix the issue and press Publish again, or finish it later from My listings."]
           : msgs
       );
     } finally {
@@ -72,8 +72,9 @@ export default function CreateListing() {
     <form onSubmit={handleSubmit} className="page form">
       <h1>Sell your car</h1>
       {errors.map((m, i) => <p key={i} className="error">{m}</p>)}
+      {uploaded > 0 && <p className="muted">{uploaded} photo(s) already uploaded.</p>}
       <ListingForm values={values} setValues={setValues} makes={makes} />
-      <ImageUploader files={files} setFiles={setFiles} />
+      <ImageUploader files={files} setFiles={setFiles} max={10 - uploaded} />
       <button type="submit" disabled={submitting}>
         {submitting ? "Publishing..." : "Publish listing"}
       </button>

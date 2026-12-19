@@ -37,5 +37,19 @@ a { color: inherit; text-decoration: none; }
 .thumb img { width: 90px; height: 68px; object-fit: cover; border-radius: 4px; cursor: default; }
 .thumb button { position: absolute; top: -6px; right: -6px; border-radius: 50%; border: none; background: #333; color: #fff; width: 20px; height: 20px; cursor: pointer; padding: 0; }
 button[type="submit"] { padding: 10px; cursor: pointer; }
+.row-between { display: flex; justify-content: space-between; align-items: center; }
+.my-row { display: flex; gap: 16px; align-items: center; border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 12px; }
+.my-row img, .thumb-box { width: 120px; height: 90px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.my-info { flex: 1; }
+.my-info p { margin: 4px 0; }
+.my-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.my-actions button { cursor: pointer; }
+.danger { color: crimson; }
+.badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; background: #eee; text-transform: capitalize; }
+.badge.active { background: #d4edda; }
+.badge.draft { background: #fff3cd; }
+.badge.sold { background: #d6d8db; }
+.badge.expired { background: #f8d7da; }
+@media (max-width: 600px) { .my-row { flex-direction: column; align-items: flex-start; } }
 
 @media (max-width: 700px) { .detail { grid-template-columns: 1fr; } }

@@ -24,6 +24,12 @@ class MakeViewSet(viewsets.ReadOnlyModelViewSet):
 class ListingViewSet(viewsets.ModelViewSet):
     serializer_class = ListingSerializer
 
+    @property
+    def paginator(self):
+        if getattr(self, "action", None) == "mine":
+            return None  # dashboard gets the full list
+        return super().paginator
+
     def get_queryset(self):
         qs = Listing.objects.select_related("make", "car_model", "owner").prefetch_related("images")
         user = self.request.user
@@ -81,6 +87,28 @@ class ListingImageDeleteView(APIView):
         image.image.delete(save=False)  # remove the file from disk
         image.delete()
         if was_primary:  # promote another image so there is always a cover photo
+            nxt = listing.images.first()
+            if nxt:
+                nxt.is_primary = True
+                nxt.save(update_fields=["is_primary"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+class ListingImageDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk, image_pk):
+        image = get_object_or_404(
+            ListingImage, pk=image_pk, listing_id=pk, listing__owner=request.user
+        )
+        listing, was_primary = image.listing, image.is_primary
+        if listing.status == Listing.Status.ACTIVE and listing.images.count() <= 1:
+            return Response(
+                {"detail": "An active listing needs at least one photo. Add another before deleting this one."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        image.image.delete(save=False)
+        image.delete()
+        if was_primary:
             nxt = listing.images.first()
             if nxt:
                 nxt.is_primary = True
